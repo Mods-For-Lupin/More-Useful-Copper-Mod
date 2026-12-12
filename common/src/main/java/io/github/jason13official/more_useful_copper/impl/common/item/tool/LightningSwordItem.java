@@ -1,6 +1,7 @@
 package io.github.jason13official.more_useful_copper.impl.common.item.tool;
 
 import io.github.jason13official.more_useful_copper.impl.common.ModConfig;
+import io.github.jason13official.more_useful_copper.impl.common.util.LightningCharge;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -30,27 +31,26 @@ public class LightningSwordItem extends SwordItem {
 
   @Override
   public boolean isFoil(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    return (data != null && data.contains("charged")) || super.isFoil(stack);
+    return LightningCharge.isCharged(stack) || super.isFoil(stack);
   }
 
   @Override
   public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-    if (ModConfig.get().lightningEffectsEnabled && isFoil(stack)) {
+    if (ModConfig.get().lightningEffectsEnabled && LightningCharge.isCharged(stack)) {
       Level level = target.level();
       LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
       if (bolt != null && level instanceof ServerLevel serverLevel) {
         bolt.moveTo(target.position());
         serverLevel.addFreshEntity(bolt);
       }
-      CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove("charged"));
+      CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(LightningCharge.CHARGED_KEY));
     }
     return super.hurtEnemy(stack, target, attacker);
   }
 
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-    if (isFoil(stack)) {
+    if (LightningCharge.isCharged(stack)) {
       tooltipComponents.add(Component.literal("The residual lightning charge attracts more lightning..."));
     }
     super.appendHoverText(stack, context, tooltipComponents, isAdvanced);

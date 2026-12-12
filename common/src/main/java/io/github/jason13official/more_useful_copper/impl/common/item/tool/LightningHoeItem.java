@@ -2,6 +2,7 @@ package io.github.jason13official.more_useful_copper.impl.common.item.tool;
 
 import io.github.jason13official.more_useful_copper.impl.common.ModConfig;
 import io.github.jason13official.more_useful_copper.impl.common.registry.ModItems;
+import io.github.jason13official.more_useful_copper.impl.common.util.LightningCharge;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -32,28 +33,28 @@ public class LightningHoeItem extends HoeItem {
 
   @Override
   public boolean isFoil(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    return (data != null && data.contains("charged")) || super.isFoil(stack);
+    return LightningCharge.isCharged(stack) || super.isFoil(stack);
   }
 
   @Override
   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
     ItemStack stack = player.getItemInHand(usedHand);
-    if (ModConfig.get().lightningEffectsEnabled && isFoil(stack)) {
+    if (ModConfig.get().lightningEffectsEnabled && LightningCharge.isCharged(stack)) {
       if (level.getRandom().nextFloat() >= 0.5f && player.getHealth() < player.getMaxHealth()) {
         BlockPos pos = player.blockPosition().above();
         level.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX(), pos.getY(), pos.getZ(), 0, 0.2, 0);
         player.heal(2.0f);
         player.getCooldowns().addCooldown(ModItems.COPPER_HOE, 40);
+        // only spend the charge when the heal actually happens
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(LightningCharge.CHARGED_KEY));
       }
-      CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove("charged"));
     }
     return super.use(level, player, usedHand);
   }
 
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-    if (isFoil(stack)) {
+    if (LightningCharge.isCharged(stack)) {
       tooltipComponents.add(Component.literal("Holds a healing effect powered by lightning..."));
     }
     super.appendHoverText(stack, context, tooltipComponents, isAdvanced);

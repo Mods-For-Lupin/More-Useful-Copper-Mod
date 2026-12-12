@@ -1,0 +1,6 @@
+- Enchanted copper armor/tools no longer trigger lightning effects forever (enchant glint was treated as "charged"); fixes infinite regen / void softlock and sword lightning spam
+- Copper armor effects only apply when the piece is worn, not carried; fixes worn armor being deleted and armor duplicating into the armor slot (rare bug)
+- Lightning Shovel now ignites the target instead of the wielder (used incorrect target before lol)
+- Lightning Hoe only spends its charge when the heal actually happens (instead of wasting it at full health/other cases)
+- Lightning now correctly lights nearby Garden Stakes (and skips already-lit ones) (previously it hard to be a very exact strike)
+- Removed debug console spam from lightning strikes

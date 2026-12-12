@@ -2,6 +2,7 @@ package io.github.jason13official.more_useful_copper.impl.common.item;
 
 import io.github.jason13official.more_useful_copper.impl.common.ModConfig;
 import io.github.jason13official.more_useful_copper.impl.common.registry.ModItems;
+import io.github.jason13official.more_useful_copper.impl.common.util.LightningCharge;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -32,8 +33,7 @@ public class LightningArmorItem extends ArmorItem {
 
   @Override
   public boolean isFoil(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    return (data != null && data.contains("charged")) || super.isFoil(stack);
+    return LightningCharge.isCharged(stack) || super.isFoil(stack);
   }
 
   @Override
@@ -48,7 +48,7 @@ public class LightningArmorItem extends ArmorItem {
       return;
     }
 
-    if (!isFoil(stack)) {
+    if (!LightningCharge.isCharged(stack)) {
       return;
     }
 
@@ -57,6 +57,11 @@ public class LightningArmorItem extends ArmorItem {
     }
 
     if (!(entity instanceof LivingEntity living)) {
+      return;
+    }
+
+    // inventoryTick runs for every inventory slot; only act on the piece actually worn
+    if (living.getItemBySlot(getType().getSlot()) != stack) {
       return;
     }
 
@@ -80,8 +85,7 @@ public class LightningArmorItem extends ArmorItem {
       }
     }
 
-    CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove("charged"));
-    living.setItemSlot(getType().getSlot(), stack);
+    CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(LightningCharge.CHARGED_KEY));
   }
 
   private boolean allArmor(LivingEntity living) {

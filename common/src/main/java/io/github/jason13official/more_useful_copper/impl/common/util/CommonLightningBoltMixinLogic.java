@@ -50,13 +50,10 @@ public class CommonLightningBoltMixinLogic {
 
     if (strikeState.is(ModBlocks.GARDEN_STAKE) && !strikeState.getValue(GardenStakeBlock.LIT)) {
 
-      strikeState.setValue(GardenStakeBlock.LIT, true);
-      level.setBlock(strikePos, strikeState, 2);
+      level.setBlockAndUpdate(strikePos, strikeState.setValue(GardenStakeBlock.LIT, true));
 
       return;
     } else if (insideState.is(ModBlocks.GARDEN_STAKE) && !insideState.getValue(GardenStakeBlock.LIT)) {
-
-      System.out.println("lightning ticked inside of garden stake");
 
       var newState = insideState.setValue(GardenStakeBlock.LIT, true);
       // level.setBlock(insidePos, newState, 2);
@@ -79,9 +76,8 @@ public class CommonLightningBoltMixinLogic {
 
           if (!alreadyChecked.contains(pos)) {
 
-            if (state.getBlock() instanceof GardenStakeBlock) {
-              state.setValue(GardenStakeBlock.LIT, true);
-              level.setBlock(pos, state, 2);
+            if (state.getBlock() instanceof GardenStakeBlock && !state.getValue(GardenStakeBlock.LIT)) {
+              level.setBlockAndUpdate(pos, state.setValue(GardenStakeBlock.LIT, true));
               return;
             }
 
